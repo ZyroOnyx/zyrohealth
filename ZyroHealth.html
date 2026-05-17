@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZyroHealth | School Medical Portal</title>
+    <style>
+        /* UI Styling */
+        :root {
+            --primary: #007bff;
+            --secondary: #28a745;
+            --dark: #343a40;
+            --light: #f8f9fa;
+            --border: #ced4da;
+            --danger: #dc3545;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #e9ecef; color: var(--dark); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Navbar */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: var(--dark); color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav-title { font-size: 1.5rem; font-weight: bold; }
+        .btn-lang { background: transparent; border: 1px solid white; color: white; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; transition: 0.2s; }
+        .btn-lang:hover { background: rgba(255,255,255,0.1); }
+
+        /* Main Container */
+        .container { max-width: 500px; width: 90%; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        /* Views */
+        .view { display: none; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typography */
+        h2 { margin-bottom: 20px; color: var(--dark); border-bottom: 2px solid var(--primary); padding-bottom: 10px; display: inline-block; }
+        p.subtitle { margin-bottom: 20px; color: #6c757d; }
+
+        /* Forms & Inputs */
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 1rem; transition: border-color 0.2s; }
+        input:focus, textarea:focus { border-color: var(--primary); outline: none; }
+        textarea { resize: vertical; min-height: 100px; }
+
+        /* Buttons */
+        .btn { width: 100%; padding: 14px; margin-bottom: 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: background 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: #218838; }
+        .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--dark); }
+        .btn-outline:hover { background: var(--light); }
+        .btn-danger { background: transparent; border: 2px solid var(--danger); color: var(--danger); }
+        .btn-danger:hover { background: #f8d7da; }
+
+        /* Specific Sections */
+        .nurse-login { margin-top: 40px; padding-top: 30px; border-top: 2px dashed var(--border); }
+        .error-msg { color: var(--danger); font-size: 0.9rem; margin-top: 10px; display: none; font-weight: bold; text-align: center; }
+        .success-banner { background: #d4edda; color: #155724; padding: 15px; border-radius: 4px; margin-bottom: 20px; font-weight: bold; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-title" id="t-nav-title">ZyroHealth</div>
+        <button class="btn-lang" onclick="toggleLanguage()">ES / EN</button>
+    </nav>
+
+    <div class="container">
+        <div id="view-role" class="view active">
+            <h2 id="t-welcome">Welcome to ZyroHealth</h2>
+            <p class="subtitle" id="t-select-role">Please select your portal to continue.</p>
+
+            <button class="btn btn-primary" onclick="switchView('view-teacher')">
+                <span id="t-btn-teacher">Teacher Portal (Request Escort)</span>
+            </button>
+
+            <div class="nurse-login">
+                <h2 id="t-nurse-login-title">Nurse Secure Login</h2>
+                <div class="input-group">
+                    <label id="t-label-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="nurse@school.edu">
+                </div>
+                <div class="input-group">
+                    <label id="t-label-pass">Password</label>
+                    <input type="password" id="login-pass" placeholder="••••••••">
+                </div>
+                <button class="btn btn-secondary" id="btn-login" onclick="handleLogin()">
+                    <span id="t-btn-login">Secure Login</span>
+                </button>
+                <div id="login-error" class="error-msg"></div>
+            </div>
+        </div>
+
+        <div id="view-teacher" class="view">
+            <h2 id="t-teacher-dash">Request Medical Escort</h2>
+            <p class="subtitle" id="t-teacher-desc">Fill out the details below to ping the staff WhatsApp group for an escort to the nurse.</p>
+
+            <div class="input-group">
+                <label id="t-label-tname">Requesting Teacher Name</label>
+                <input type="text" id="req-teacher" placeholder="e.g., Mr. Smith">
+            </div>
+            <div class="input-group">
+                <label id="t-label-sname">Sick Student Name</label>
+                <input type="text" id="req-student" placeholder="e.g., Alex Johnson">
+            </div>
+            <div class="input-group">
+                <label id="t-label-location">Current Location / Classroom</label>
+                <input type="text" id="req-location" placeholder="e.g., Room 204">
+            </div>
+            <div class="input-group">
+                <label id="t-label-symptoms">Brief Symptoms</label>
+                <textarea id="req-symptoms" placeholder="e.g., High fever, severe stomach ache..."></textarea>
+            </div>
+
+            <button class="btn btn-secondary" onclick="sendWhatsAppRequest()">
+                <span id="t-btn-whatsapp">Send to WhatsApp Group</span>
+            </button>
+            <button class="btn btn-outline" onclick="switchView('view-role')">
+                <span id="t-btn-back1">Back to Home</span>
+            </button>
+        </div>
+
+        <div id="view-nurse" class="view">
+            <div id="nurse-success" class="success-banner"></div>
+            <h2 id="t-nurse-dash">Nurse Operations</h2>
+            <p class="subtitle" id="t-nurse-desc">Logged in securely. (Database & Email Integration Pending Phase 2)</p>
+
+            <div class="input-group">
+                <label id="t-label-pname">Patient Name</label>
+                <input type="text" id="nurse-patient" placeholder="Student Name">
+            </div>
+            <div class="input-group">
+                <label id="t-label-nsymptoms">Observed Symptoms / Notes</label>
+                <textarea id="nurse-symptoms" placeholder="Clinical observations..."></textarea>
+            </div>
+            <div class="input-group">
+                <label id="t-label-drug">Administered Treatment</label>
+                <input type="text" id="nurse-drug" placeholder="e.g., Paracetamol 500mg">
+            </div>
+
+            <button class="btn btn-primary" onclick="alert('Phase 2: This will save to Firebase and trigger EmailJS to the parents.')">
+                <span id="t-btn-submit">Submit Record & Email Parents</span>
+            </button>
+            <button class="btn btn-danger" onclick="handleLogout()">
+                <span id="t-btn-logout">Log Out</span>
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        // ==========================================
+        // 1. FIREBASE CONFIGURATION (PASTE YOURS HERE)
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // ==========================================
+        // 2. VIEW MANAGEMENT
+        // ==========================================
+        window.switchView = (viewId) => {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            // Clear errors on view switch
+            const errorEl = document.getElementById('login-error');
+            if(errorEl) errorEl.style.display = 'none';
+        };
+
+        // ==========================================
+        // 3. FIREBASE AUTHENTICATION LOGIC
+        // ==========================================
+        
+        // Listen for login state changes
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                window.switchView('view-nurse');
+                const banner = document.getElementById('nurse-success');
+                banner.innerText = (currentLang === 'en') ? `Logged in as: ${user.email}` : `Sesión iniciada como: ${user.email}`;
+                banner.style.display = 'block';
+            } else {
+                // User is signed out
+                window.switchView('view-role');
+            }
+        });
+
+        window.handleLogin = async () => {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            const errorEl = document.getElementById('login-error');
+            const btn = document.getElementById('btn-login');
+
+            if (!email || !pass) {
+                errorEl.innerText = (currentLang === 'en') ? "Please enter email and password." : "Por favor ingrese correo y contraseña.";
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = (currentLang === 'en') ? "Verifying..." : "Verificando...";
+            errorEl.style.display = 'none';
+
+            try {
+                // Attempt secure login
+                await signInWithEmailAndPassword(auth, email, pass);
+                // Success: onAuthStateChanged will handle the view switch
+            } catch (error) {
+                console.error("Login Error:", error);
+                errorEl.style.display = 'block';
+                // Provide user-friendly errors
+                if (error.code === 'auth/invalid-credential') {
+                    errorEl.innerText = (currentLang === 'en') ? "Invalid email or password." : "Correo o contraseña inválidos.";
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorEl.innerText = (currentLang === 'en') ? "Too many attempts. Try again later." : "Demasiados intentos. Intente más tarde.";
+                } else {
+                    errorEl.innerText = (currentLang === 'en') ? "Login failed. Check connection." : "Error de inicio de sesión. Revise su conexión.";
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = (currentLang === 'en') ? "Secure Login" : "Inicio Seguro";
+            }
+        };
+
+        window.handleLogout = async () => {
+            try {
+                await signOut(auth);
+                // Success: onAuthStateChanged will handle the view switch
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-pass').value = '';
+            } catch (error) {
+                console.error("Logout Error:", error);
+                alert("Error logging out.");
+            }
+        };
+
+        // ==========================================
+        // 4. BILINGUAL SYSTEM (i18n)
+        // ==========================================
+        window.currentLang = 'en';
+
+        const dict = {
+            en: {
+                't-nav-title': 'ZyroHealth',
+                't-welcome': 'Welcome to ZyroHealth',
+                't-select-role': 'Please select your portal to continue.',
+                't-btn-teacher': 'Teacher Portal (Request Escort)',
+                't-nurse-login-title': 'Nurse Secure Login',
+                't-label-email': 'Email Address',
+                't-label-pass': 'Password',
+                't-btn-login': 'Secure Login',
+                't-teacher-dash': 'Request Medical Escort',
+                't-teacher-desc': 'Fill out the details below to ping the staff WhatsApp group for an escort to the nurse.',
+                't-label-tname': 'Requesting Teacher Name',
+                't-label-sname': 'Sick Student Name',
+                't-label-location': 'Current Location / Classroom',
+                't-label-symptoms': 'Brief Symptoms',
+                't-btn-whatsapp': 'Send to WhatsApp Group',
+                't-btn-back1': 'Back to Home',
+                't-nurse-dash': 'Nurse Operations',
+                't-nurse-desc': 'Logged in securely. (Database & Email Integration Pending Phase 2)',
+                't-label-pname': 'Patient Name',
+                't-label-nsymptoms': 'Observed Symptoms / Notes',
+                't-label-drug': 'Administered Treatment',
+                't-btn-submit': 'Submit Record & Email Parents',
+                't-btn-logout': 'Log Out'
+            },
+            es: {
+                't-nav-title': 'ZyroHealth',
+                't-welcome': 'Bienvenido a ZyroHealth',
+                't-select-role': 'Por favor seleccione su portal para continuar.',
+                't-btn-teacher': 'Portal del Maestro (Solicitar Escolta)',
+                't-nurse-login-title': 'Inicio de Sesión - Enfermería',
+                't-label-email': 'Correo Electrónico',
+                't-label-pass': 'Contraseña',
+                't-btn-login': 'Inicio Seguro',
+                't-teacher-dash': 'Solicitar Escolta Médica',
+                't-teacher-desc': 'Complete los detalles a continuación para enviar una alerta al grupo de WhatsApp del personal.',
+                't-label-tname': 'Nombre del Maestro Solicitante',
+                't-label-sname': 'Nombre del Estudiante Enfermo',
+                't-label-location': 'Ubicación Actual / Salón',
+                't-label-symptoms': 'Síntomas Breves',
+                't-btn-whatsapp': 'Enviar al Grupo de WhatsApp',
+                't-btn-back1': 'Volver al Inicio',
+                't-nurse-dash': 'Operaciones de Enfermería',
+                't-nurse-desc': 'Sesión iniciada. (Integración de Base de Datos y Correo Pendiente Fase 2)',
+                't-label-pname': 'Nombre del Paciente',
+                't-label-nsymptoms': 'Síntomas Observados / Notas',
+                't-label-drug': 'Tratamiento Administrado',
+                't-btn-submit': 'Guardar Registro y Enviar Correo',
+                't-btn-logout': 'Cerrar Sesión'
+            }
+        };
+
+        window.toggleLanguage = () => {
+            window.currentLang = window.currentLang === 'en' ? 'es' : 'en';
+            
+            // Update Text Nodes
+            for (const [id, text] of Object.entries(dict[window.currentLang])) {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            }
+
+            // Update Placeholders
+            if (window.currentLang === 'es') {
+                document.getElementById('req-teacher').placeholder = 'Ej: Sr. Pérez';
+                document.getElementById('req-student').placeholder = 'Ej: Alejandro Gómez';
+                document.getElementById('req-location').placeholder = 'Ej: Salón 204';
+                document.getElementById('req-symptoms').placeholder = 'Ej: Fiebre alta, dolor de estómago...';
+                document.getElementById('nurse-patient').placeholder = 'Nombre del Estudiante';
+                document.getElementById('nurse-symptoms').placeholder = 'Observaciones clínicas...';
+                document.getElementById('nurse-drug').placeholder = 'Ej: Paracetamol 500mg';
+            } else {
+                document.getElementById('req-teacher').placeholder = 'e.g., Mr. Smith';
+                document.getElementById('req-student').placeholder = 'e.g., Alex Johnson';
+                document.getElementById('req-location').placeholder = 'e.g., Room 204';
+                document.getElementById('req-symptoms').placeholder = 'e.g., High fever, severe stomach ache...';
+                document.getElementById('nurse-patient').placeholder = 'Student Name';
+                document.getElementById('nurse-symptoms').placeholder = 'Clinical observations...';
+                document.getElementById('nurse-drug').placeholder = 'e.g., Paracetamol 500mg';
+            }
+
+            // Update Auth Banner if visible
+            const authBanner = document.getElementById('nurse-success');
+            if (authBanner.style.display === 'block') {
+                const email = getAuth().currentUser?.email || '';
+                authBanner.innerText = (window.currentLang === 'en') ? `Logged in as: ${email}` : `Sesión iniciada como: ${email}`;
+            }
+        };
+
+        // ==========================================
+        // 5. WHATSAPP GENERATION LOGIC
+        // ==========================================
+        window.sendWhatsAppRequest = () => {
+            const tName = document.getElementById('req-teacher').value.trim();
+            const sName = document.getElementById('req-student').value.trim();
+            const location = document.getElementById('req-location').value.trim();
+            const symptoms = document.getElementById('req-symptoms').value.trim();
+
+            if (!tName || !sName || !location || !symptoms) {
+                alert(window.currentLang === 'en' ? "Please fill out all fields before sending the request." : "Por favor complete todos los campos antes de enviar la solicitud.");
+                return;
+            }
+
+            let msg = "";
+            if (window.currentLang === 'en') {
+                msg = `🚨 *ZYROHEALTH ESCORT REQUEST* 🚨\n\n`;
+                msg += `*Student:* ${sName}\n`;
+                msg += `*Location:* ${location}\n`;
+                msg += `*Symptoms:* ${symptoms}\n\n`;
+                msg += `*Requested By:* ${tName}\n\n`;
+                msg += `_Can an available staff member please escort this student to the nurse's office?_`;
+            } else {
+                msg = `🚨 *SOLICITUD DE ESCOLTA ZYROHEALTH* 🚨\n\n`;
+                msg += `*Estudiante:* ${sName}\n`;
+                msg += `*Ubicación:* ${location}\n`;
+                msg += `*Síntomas:* ${symptoms}\n\n`;
+                msg += `*Solicitado Por:* ${tName}\n\n`;
+                msg += `_¿Puede un miembro del personal disponible llevar a este estudiante a la enfermería?_`;
+            }
+
+            const encoded = encodeURIComponent(msg);
+            // This opens WhatsApp Web or the App on mobile, ready to send to a contact/group.
+            window.open(`https://wa.me/?text=${encoded}`, '_blank');
+        };
+    </script>
+</body>
+</html>
